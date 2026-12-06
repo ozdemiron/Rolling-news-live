@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rolling News Live — Cross-Outlet Verification Monitor</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN & Config -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-amber-500 selection:text-slate-950 min-h-screen flex flex-col">
+
+  <!-- TOP BROADCASTER MASTHEAD -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white border-b border-slate-800 shadow-lg">
+    <!-- Top Utility / Telemetry Bar -->
+    <div class="bg-slate-950 border-b border-slate-800/90 px-4 sm:px-6 lg:px-8 py-2 text-xs">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- Honest Snapshot & Scheduler Status Pill -->
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[11px] font-semibold tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            SNAPSHOT • 2H NEW GATE ACTIVE
+          </span>
+          <span class="hidden md:inline text-slate-400 font-mono">
+            VERIFIED PASS: <strong class="text-slate-200">2026-12-06 21:02 UTC</strong>
+          </span>
+          <span id="masthead-new-pill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-mono text-[11px] font-bold">
+            NEW (≤2H UNREVIEWED): <span id="masthead-new-count">2</span>
+          </span>
+        </div>
+
+        <!-- Canonical UTC & Visitor Local Time Clocks -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4 font-mono text-[11px]">
+          <div class="flex items-center gap-1.5 text-slate-300" title="Canonical Verification Snapshot Timestamp">
+            <span class="text-slate-500">CANONICAL UTC:</span>
+            <span id="canonical-utc-display" class="text-white font-semibold">2026-12-06 21:02:00 UTC</span>
+          </div>
+          <span class="text-slate-700">|</span>
+          <div class="flex items-center gap-1.5 text-slate-300" title="Detected Browser Local Time">
+            <span class="text-slate-500">YOUR LOCAL:</span>
+            <span id="visitor-local-clock" class="text-emerald-300 font-semibold">Detecting...</span>
+          </div>
+          <!-- Theme Toggle -->
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Toggle dark or light theme"
+            class="ml-1 p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition focus:outline-none focus:ring-2 focus:ring-amber-400"
+          >
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="theme-icon-sun" class="w-4 h-4 text-amber-300 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="5" />
+              <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="theme-icon-moon" class="w-4 h-4 text-slate-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Brand Masthead -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-slate-950 font-black text-lg shadow-md shrink-0">
+            RN
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">
+                ROLLING NEWS LIVE
+              </h1>
+              <span class="px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 border border-slate-700 font-mono text-[10px] font-bold uppercase tracking-wider">
+                Cross-Outlet Monitor
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              48-Hour Dual-Outlet Verification Desk • Al Jazeera English + Fox News (with Sözcü Turkish Check)
+            </p>
+          </div>
+        </div>
+
+        <!-- 48-Hour Rolling Window & Action Buttons -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div class="px-3.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700/90 text-xs">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400 mb-0.5">
+              Strict Rolling 48-Hour Window
+            </div>
+            <div class="font-mono font-semibold text-slate-100 flex flex-wrap items-center gap-1.5">
+              <span>2026-12-04 21:02 UTC</span>
+              <span class="text-amber-400">→</span>
+              <span>2026-12-06 21:02 UTC</span>
+            </div>
+          </div>
+          <button
+            id="btn-reevaluate-window"
+            type="button"
+            title="Recalculate 2-hour NEW eligibility against the live browser clock or latest fetched data/news.json"
+            class="px-3.5 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-200 border border-emerald-500/40 text-xs font-semibold flex items-center justify-center gap-2 transition focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          >
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span>Re-evaluate 2h NEW Window</span>
+          </button>
+          <button
+            id="btn-export-json-header"
+            type="button"
+            class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 text-xs font-semibold flex items-center justify-center gap-2 transition focus:outline-none focus:ring-2 focus:ring-amber-400"
+          >
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span>Export news.json</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Breaking-News Ticker Bar (Honest Gate Status) -->
+    <div class="bg-slate-950/95 border-t border-slate-800 px-4 sm:px-6 lg:px-8 py-2.5">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <span class="shrink-0 px-2.5 py-1 rounded-md bg-rose-700 text-white font-mono text-[11px] font-bold uppercase tracking-wider">
+            GATE STATUS
+          </span>
+          <div class="text-xs sm:text-sm font-mono font-medium text-amber-200">
+            0 QUALIFIED DUAL-OUTLET STORIES — <span id="ticker-new-summary" class="text-emerald-300 font-bold">2 NEW UNREVIEWED (≤2H)</span> AMONG 8 AL JAZEERA CANDIDATES
+          </div>
+        </div>
+        <div class="text-[11px] font-mono text-slate-400 flex items-center gap-2">
+          <span>CLIENT POLLING (60M):</span>
+          <span id="hourly-countdown-display" class="text-slate-200 font-semibold">59:59</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 flex-1">
+
+    <!-- READER REVIEW & CADENCE CONTROL BAR -->
+    <section aria-label="Reader Review Controls" class="rounded-2xl bg-slate-900 text-slate-200 border border-slate-800 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono text-[11px] font-bold uppercase">
+            READER 2H NEW GATE
+          </span>
+          <span class="text-xs font-mono text-slate-400">
+            Reference Clock: <strong id="reference-mode-label" class="text-white">Snapshot (2026-12-06T21:02:00Z)</strong>
+          </span>
+        </div>
+        <p class="text-xs text-slate-300 leading-relaxed max-w-3xl">
+          Only items updated within the past <strong>2 hours</strong> (≥ 19:02 UTC) that you have not yet marked reviewed display the <strong class="text-emerald-300">NEW</strong> label. Your review state persists locally in <code class="font-mono text-amber-300">localStorage</code>; if a newer update arrives on a future refresh, the <strong class="text-emerald-300">NEW</strong> badge automatically returns.
+        </p>
+      </div>
+      <div class="shrink-0 flex flex-wrap items-center gap-2">
+        <button
+          id="btn-mark-all-reviewed"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+        >
+          Mark All Visible as Reviewed
+        </button>
+        <button
+          id="btn-reset-reviews"
+          type="button"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-amber-400"
+        >
+          Reset Review History
+        </button>
+      </div>
+    </section>
+
+    <!-- OUTLET LEGEND & VERIFICATION SUMMARY STRIP -->
+    <section aria-label="Outlet Coverage Telemetry" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+      <!-- NEW (<=2h Unreviewed) Counter -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border-2 border-emerald-500/50 dark:border-emerald-500/40 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">NEW (≤2h Unreviewed)</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Reader Gate</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="stat-new-unreviewed" class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">2</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">fresh &amp; unread by you</span>
+        </div>
+      </div>
+
+      <!-- Gate Metric -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Qualified Dual-Outlet</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">AJ + Fox</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-3xl font-extrabold text-slate-900 dark:text-white">0</span>
+          <span class="text-xs text-slate-500 dark:text-slate-400">verified 48h matches</span>
+        </div>
+      </div>
+
+      <!-- Al Jazeera English -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm border-l-4 border-l-amber-600">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Al Jazeera English</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300">8 Discovered</span>
+        </div>
+        <div class="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          2 updated within ≤2h (Faisaliah Tower strike in Riyadh &amp; Iran motorcycle licences) plus 6 earlier 48h items.
+        </div>
+      </div>
+
+      <!-- Fox News -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm border-l-4 border-l-blue-900 dark:border-l-blue-500">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-900 dark:text-blue-400">Fox News</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-blue-900/10 dark:bg-blue-500/15 text-blue-900 dark:text-blue-300">0 in 48h</span>
+        </div>
+        <div class="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          No matching <code class="font-mono text-[11px] bg-slate-100 dark:bg-slate-800 px-1 rounded">foxnews.com</code> articles inside 48h (only older Dec 2, 2026 &amp; Nov 10, 2026 items retrieved).
+        </div>
+      </div>
+
+      <!-- Sözcü -->
+      <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm border-l-4 border-l-red-600">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-red-700 dark:text-red-400">Sözcü (TR → EN)</span>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-red-500/10 text-red-700 dark:text-red-300">2 Matches in 48h</span>
+        </div>
+        <div class="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          Verified Dec 6 dispatch on Gadi Eisenkot's coalition bloc + Dec 5 report on Strait of Hormuz tankers; 6 other items have no match.
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTROLS & VIEW SWITCHER BAR -->
+    <section aria-label="Feed Controls and View Switcher" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm space-y-4">
+      <!-- Primary View Switcher Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3.5">
+        <div role="tablist" aria-label="News Feed Views" class="flex flex-wrap items-center gap-2">
+          <button
+            id="tab-qualified"
+            role="tab"
+            aria-selected="true"
+            type="button"
+            data-view="qualified"
+            class="view-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400"
+          >
+            <span>Qualified Dual-Outlet Feed</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-white/20 dark:bg-slate-950/20">0</span>
+          </button>
+
+          <button
+            id="tab-watchlist"
+            role="tab"
+            aria-selected="false"
+            type="button"
+            data-view="watchlist"
+            class="view-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400"
+          >
+            <span>Unmatched 48h Watchlist</span>
+            <span id="watchlist-badge-count" class="px-2 py-0.5 rounded-full text-[11px] font-mono bg-amber-500/20 text-amber-800 dark:text-amber-300">8</span>
+          </button>
+
+          <button
+            id="tab-json"
+            role="tab"
+            aria-selected="false"
+            type="button"
+            data-view="json"
+            class="view-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>
+            <span>Canonical JSON State Inspector</span>
+          </button>
+        </div>
+
+        <!-- Quick NEW-Only Filter Toggle + Expand/Collapse -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-filter-new-only"
+            type="button"
+            aria-pressed="false"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          >
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Filter: NEW Only (Unreviewed ≤ 2h)</span>
+          </button>
+
+          <div id="watchlist-bulk-actions" class="flex items-center gap-2">
+            <button
+              id="btn-expand-all"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"
+            >
+              Expand All
+            </button>
+            <button
+              id="btn-collapse-all"
+              type="button"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"
+            >
+              Collapse All
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Status + Topic Filters -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+        <!-- Keyword Search -->
+        <div class="md:col-span-5 relative">
+          <label for="search-input" class="sr-only">Search events, outlets, or locations</label>
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Filter by keyword (e.g., Faisaliah, Iran, Hormuz, Eisenkot, Bondi)..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          />
+        </div>
+
+        <!-- Status Filter -->
+        <div class="md:col-span-3">
+          <label for="status-filter" class="sr-only">Filter by status</label>
+          <select
+            id="status-filter"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          >
+            <option value="All">Status: All</option>
+            <option value="Breaking">Status: Breaking</option>
+            <option value="Developing">Status: Developing</option>
+            <option value="Updated">Status: Updated</option>
+          </select>
+        </div>
+
+        <!-- Topic Filter -->
+        <div class="md:col-span-4">
+          <label for="topic-filter" class="sr-only">Filter by topic</label>
+          <select
+            id="topic-filter"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-500"
+          >
+            <option value="All">Topic: All Topics</option>
+            <option value="Middle East">Topic: Middle East</option>
+            <option value="Politics">Topic: Politics</option>
+            <option value="Technology">Topic: Technology</option>
+            <option value="World">Topic: World</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 1: QUALIFIED DUAL-OUTLET FEED (0 QUALIFYING STORIES - AUTHORITATIVE EMPTY STATE) -->
+    <section id="view-qualified" aria-labelledby="tab-qualified" class="space-y-6">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-700 p-6 sm:p-8 shadow-md">
+        <div class="max-w-3xl mx-auto text-center space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-amber-300 dark:bg-slate-800 font-mono text-xs font-semibold">
+            <span>VERIFICATION GATE ENFORCED</span>
+            <span>•</span>
+            <span>0 QUALIFIED STORIES</span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            No Dual-Outlet Qualified Stories in the Active 48-Hour Window
+          </h2>
+
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            Under Rolling News Live editorial verification rules, a story enters the canonical public feed <strong>only</strong> when substantive, matching reporting is verified from <strong>both Al Jazeera English and Fox News</strong> within the strict rolling 48-hour publication window. The latest Fox News check found only older articles outside the window (such as Dec 2, 2026 headlines and Nov 10, 2026 Fox Nation audio).
+          </p>
+
+          <!-- Telemetry Breakdown Box -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left pt-2">
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="text-[11px] font-mono uppercase text-slate-500">Rolling 48h Window</div>
+              <div class="text-xs font-mono font-semibold text-slate-900 dark:text-slate-100 mt-1">
+                2026-12-04 21:02 UTC<br/>to 2026-12-06 21:02 UTC
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="text-[11px] font-mono uppercase text-slate-500">Last Verified Refresh</div>
+              <div class="text-xs font-mono font-semibold text-slate-900 dark:text-slate-100 mt-1">
+                2026-12-06T21:02:00Z<br/>(2026-12-07 01:02 +04)
+              </div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+              <div class="text-[11px] font-mono uppercase text-slate-500">2h NEW Reader Gate</div>
+              <div class="text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300 mt-1">
+                Updated ≥ 19:02 UTC<br/>AND Unreviewed in Browser
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 flex flex-wrap items-center justify-center gap-3">
+            <button
+              id="btn-jump-watchlist"
+              type="button"
+              class="px-5 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm shadow-sm transition flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-amber-400"
+            >
+              <span>Inspect 8 Unmatched 48h Watchlist Candidates</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+            </button>
+            <button
+              id="btn-jump-json"
+              type="button"
+              class="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-sm transition focus:outline-none focus:ring-2 focus:ring-slate-400"
+            >
+              View Canonical news.json
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline Preview Drawer of Unmatched Watchlist directly below Empty State -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+              Unmatched Candidate Watchlist (Pending Second-Outlet Verification)
+            </h3>
+            <p class="text-xs text-slate-600 dark:text-slate-400">
+              Items updated within 2 hours of <code class="font-mono">2026-12-06T21:02:00Z</code> that you have not yet reviewed carry a high-contrast <strong class="text-emerald-600 dark:text-emerald-400">NEW</strong> badge. Click <em>Mark as Reviewed</em> to dismiss the badge.
+            </p>
+          </div>
+          <span id="inline-match-counter" class="text-xs font-mono font-semibold text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
+            Showing 8 of 8 candidates
+          </span>
+        </div>
+
+        <div id="inline-watchlist-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: DEDICATED UNMATCHED 48H WATCHLIST VIEW -->
+    <section id="view-watchlist" aria-labelledby="tab-watchlist" class="hidden space-y-4">
+      <div class="rounded-2xl bg-amber-500/10 border border-amber-500/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="text-xs font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+            WATCHLIST ISOLATION NOTICE • NOT YET DUAL-OUTLET QUALIFIED
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+            These <strong>8 events</strong> were reported within the 48-hour window (Dec 4, 2026 21:02 UTC – Dec 6, 2026 21:02 UTC) on Al Jazeera English (plus Sözcü on Gadi Eisenkot's coalition and Hormuz tankers), but lack matching <code class="font-mono text-xs">foxnews.com</code> verification inside the 48h window. Only items updated in the past 2 hours (≥ 19:02 UTC) and not yet reviewed by you display the <strong>NEW</strong> label.
+          </p>
+        </div>
+        <span id="dedicated-match-counter" class="shrink-0 text-xs font-mono font-semibold px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-amber-500/30 text-slate-800 dark:text-slate-200">
+          8 Candidates
+        </span>
+      </div>
+
+      <div id="dedicated-watchlist-container" class="space-y-4"></div>
+    </section>
+
+    <!-- VIEW 3: CANONICAL JSON STATE INSPECTOR -->
+    <section id="view-json" aria-labelledby="tab-json" class="hidden space-y-4">
+      <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">
+              Canonical <code class="font-mono text-amber-600 dark:text-amber-400">data/news.json</code> Payload
+            </h2>
+            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+              Reflects <code class="font-mono">qualified_stories: []</code> (0 dual-outlet matches) alongside the 8 <code class="font-mono">unmatched_watchlist</code> records with <code class="font-mono">last_updated_at</code> timestamps.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-copy-json"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-amber-500 dark:hover:bg-amber-400 text-white dark:text-slate-950 text-xs font-bold transition flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              <span>Copy JSON</span>
+            </button>
+            <button
+              id="btn-download-json"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold transition flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              <span>Download news.json</span>
+            </button>
+          </div>
+        </div>
+
+        <pre id="json-code-output" class="p-4 rounded-xl bg-slate-950 text-emerald-300 font-mono text-xs overflow-x-auto max-h-[600px] leading-relaxed border border-slate-800"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-8 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <p class="font-semibold text-slate-700 dark:text-slate-300">
+          ROLLING NEWS LIVE // Cross-Outlet Verification Monitor
+        </p>
+        <p class="mt-1">
+          Data Integrity Policy: Zero fabricated URLs, strict adherence to the 48-hour dual-outlet qualification gate (Al Jazeera English + Fox News, with Sözcü verification check), and local reader review tracking (<code class="font-mono">rolling_news_reviewed_v1</code>).
+        </p>
+      </div>
+      <div class="font-mono text-[11px] text-slate-500">
+        SNAPSHOT: 2026-12-06T21:02:00Z
+      </div>
+    </div>
+  </footer>
+
+  <!-- TOAST NOTIFICATION (Replaces alert()) -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-slate-900 text-white border border-slate-700 shadow-xl text-xs font-semibold"
+  >
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span id="toast-message">Action completed</span>
+  </div>
+
+  <!-- APPLICATION DATA & LOGIC -->
+  <script>
+    /**
+     * Canonical Rolling News Live State (data/news.json)
+     * Verified pass at 2026-12-06T21:02:00Z (2026-12-07 01:02 +04).
+     * 0 qualified dual-outlet stories; 8 unmatched 48h watchlist candidates.
+     * Strict 2h NEW cutoff relative to generated_at: >= 2026-12-06T19:02:00Z AND unreviewed in localStorage.
+     */
+    const REVIEW_STORAGE_KEY = "rolling_news_reviewed_v1";
+    const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+    const ONE_HOUR_SECONDS = 60 * 60;
+
+    let newsData = {
+      schema_version: "1.1.0",
+      generated_at: "2026-12-06T21:02:00Z",
+      generated_at_local_reference: "2026-12-07T01:02:00+04:00",
+      new_badge_window_hours: 2,
+      new_badge_cutoff_utc: "2026-12-06T19:02:00Z",
+      rolling_window: {
+        hours: 48,
+        start_utc: "2026-12-04T21:02:00Z",
+        end_utc: "2026-12-06T21:02:00Z"
+      },
+      gate_policy: {
+        requires_substantive_match_from: ["Al Jazeera English", "Fox News"],
+        tertiary_check_outlet: "Sözcü",
+        strict_no_fabrication: true
+      },
+      qualified_stories_count: 0,
+      qualified_stories: [],
+      unmatched_watchlist_count: 8,
+      unmatched_watchlist: [
+        {
+          id: "watch-20261206-riyadh-faisaliah-hormuz",
+          title: "Houthi drone strikes iconic Riyadh tower",
+          timestampLabel: "36m ago • Dec 6, 2026 20:26 UTC",
+          last_updated_at: "2026-12-06T20:26:00Z",
+          aj_latest_at: "2026-12-06T20:26:00Z",
+          status: "Breaking",
+          topic: "Middle East",
+          tags: ["Middle East", "Riyadh", "Faisaliah Tower", "Houthis", "Strait of Hormuz", "Security"],
+          neutralFactualCore: "A Houthi drone struck Riyadh's iconic Faisaliah Tower causing minor damage with no injuries reported by coalition spokesman Turki al-Maliki, following coalition strikes on Sanaa. Paired in regional security monitoring with ongoing fires aboard five oil tankers in the Strait of Hormuz, which Iran's IRGC attributed to illicit crude transport on unauthorized routes.",
+          sources: {
+            alJazeera: {
+              outlet: "Al Jazeera English",
+              verificationStatus: "Discovered (36m ago)",
+              url: "https://www.aljazeera.com/news/2026/12/6/houthi-drone-strikes-iconic-riyadh-tower",
+              referenceNote: "Verified Al Jazeera English article (2026-12-06T20:26:00Z)",
+              headlineSummary: "Houthi drone strikes iconic Riyadh tower — reported that a Houthi drone hit Riyadh's Faisaliah Tower causing minor damage and no injuries per coalition spokesman Turki al-Maliki after coalition strikes on Sanaa, alongside ongoing Gulf maritime tension over five burning oil tankers in the Strait of Hormuz.",
+              framingAngle: "Identifies the target as Riyadh's Faisaliah Tower, cites coalition spokesman Turki al-Maliki on minor damage and zero casualties, and contextualizes the strike following coalition raids on Sanaa."
+            },
+            foxNews: {
+              outlet: "Fox News",
+              verificationStatus: "Pending (0 in 48h)",
+              url: "",
+              referenceNote: "No qualifying foxnews.com coverage found in 48h pass (only older Nov 23 / Oct 18 items returned)",
+              headlineSummary: "Awaiting matching foxnews.com reporting within the Dec 4–6, 2026 21:02 UTC window.",
+              framingAngle: "Not yet available — candidate cannot advance to the qualified feed without a Fox News match inside the 48h window."
+            },
+            sozcu: {
+              outlet: "Sözcü",
+              verificationStatus: "Matched (Hormuz Tankers • Dec 5)",
+              url: "",
+              referenceNote: "Sözcü Turkish dispatch (Dec 5, 2026) — translated faithfully to English",
+              headlineSummary: "Sözcü reported on Dec 5, 2026 that explosions hit five oil tankers in the Strait of Hormuz following an IRGC statement regarding ship-to-ship oil transfers east of the strait [Translated from Turkish]. No qualifying Sözcü coverage found for the Faisaliah Tower drone strike.",
+              framingAngle: "Focuses on the maritime explosions in the Strait of Hormuz and the IRGC's ship-to-ship transfer statement; does not cover the Riyadh Faisaliah Tower strike."
+            }
+          },
+          viewpointContrast: [
+            "Al Jazeera English provides specific attribution for the Riyadh strike (Houthi drone hitting Faisaliah Tower after coalition strikes on Sanaa, with coalition spokesman Turki al-Maliki confirming minor damage and no injuries).",
+            "Sözcü corroborates the companion Gulf maritime incident (explosions on five oil tankers in the Strait of Hormuz following an IRGC statement on unauthorized ship-to-ship oil transfers on Dec 5, 2026), without covering Riyadh.",
+            "Fox News returned zero matching articles inside the 48-hour window, preventing dual-outlet qualification."
+          ],
+          unresolvedUncertainty: "Independent damage assessment at Faisaliah Tower beyond official coalition statements and vessel-by-vessel ownership details for the five Strait of Hormuz tankers remain unverified across dual outlets.",
+          timeline: [
+            { time: "Dec 5, 2026", note: "Sözcü publishes Turkish dispatch reporting explosions aboard five oil tankers in the Strait of Hormuz following an IRGC statement on unauthorized ship-to-ship oil transfers." },
+            { time: "Dec 6, 2026 20:26 UTC", note: "Al Jazeera English publishes 'Houthi drone strikes iconic Riyadh tower', detailing minor damage to Faisaliah Tower and zero injuries per Turki al-Maliki." },
+            { time: "Dec 6, 2026 21:02 UTC", note: "Hourly refresh logs item at 36m old (within 2h window ≥ 19:02 UTC) — displays NEW badge until marked reviewed." }
+          ]
+        },
+        {
+          id: "watch-20261206-iran-women-motorcycles",
+          title: "Iran grants women motorcycle licences, requires hijab",
+          timestampLabel: "~1h 57m ago • Dec 6, 2026 19:05 UTC",
+          last_updated_at: "2026-12-06T19:05:00Z",
+          aj_latest_at: "2026-12-06T19:05:00Z",
+          status: "Breaking",
+          topic: "Middle East",
+          tags: ["Middle East", "Iran", "Policy", "Transport", "Hijab"],
+          neutralFactualCore: "Iranian police chief Ahmad-Reza Radan announced that women in Iran can obtain motorcycle licences for the first time, subject to mandatory hijab dress code requirements.",
+          sources: {
+            alJazeera: {
+              outlet: "Al Jazeera English",
+              verificationStatus: "Discovered (~1h 57m ago)",
+              url: "https://www.aljazeera.com/news/2026/12/6/iran-grants-women-motorcycle-licences-requires-hijab",
+              referenceNote: "Verified Al Jazeera English article (2026-12-06T19:05:00Z)",
+              headlineSummary: "Iran grants women motorcycle licences, requires hijab — Iranian police chief Ahmad-Reza Radan announced women will be permitted to obtain motorcycle licences for the first time while adhering to hijab rules.",
+              framingAngle: "Highlights both the landmark licensing change announced by police chief Ahmad-Reza Radan and the explicit condition of hijab compliance."
+            },
+            foxNews: {
+              outlet: "Fox News",
+              verificationStatus: "Pending (0 in 48h)",
+              url: "",
+              referenceNote: "No qualifying foxnews.com coverage found in 48h pass",
+              headlineSummary: "No matching foxnews.com article retrieved in the Dec 4–6, 2026 21:02 UTC refresh pass.",
+              framingAngle: "Not yet available."
+            },
+            sozcu: {
+              outlet: "Sözcü",
+              verificationStatus: "No Match",
+              url: "",
+              referenceNote: "No qualifying Sözcü coverage found",
+              headlineSummary: "No qualifying Sözcü coverage found within the 48-hour window.",
+              framingAngle: "Not covered in retrieved pass."
+            }
+          },
+          viewpointContrast: [
+            "Al Jazeera English reports the announcement by police chief Ahmad-Reza Radan as a first-time regulatory shift paired with mandatory hijab enforcement.",
+            "Neither Fox News nor Sözcü had matching articles in the 48-hour retrieval pass."
+          ],
+          unresolvedUncertainty: "Implementation timeline, testing procedures, and enforcement mechanisms across Iranian provinces have not yet been corroborated across multiple outlets.",
+          timeline: [
+            { time: "Dec 6, 2026 19:05 UTC", note: "Al Jazeera English publishes 'Iran grants women motorcycle licences, requires hijab' citing police chief Ahmad-Reza Radan." },
+            { time: "Dec 6, 2026 21:02 UTC", note: "Hourly refresh logs item at 1h 57m old (within 2h window ≥ 19:02 UTC) — displays NEW badge until marked reviewed." }
+          ]
+        },
+        {
+          id: "watch-20261206-schumer-retirement",
+          title: "US Senator Chuck Schumer announces his retirement after 2028",
+          timestampLabel: "~3h 12m ago • Dec 6, 2026 17:50 UTC",
+          last_updated_at: "2026-12-06T17:50:00Z",
+          aj_latest_at: "2026-12-06T17:50:00Z",
+          status: "Developing",
+          topic: "Politics",
+          tags: ["Politics", "US Senate", "Chuck Schumer", "2028 Election"],
+          neutralFactualCore: "US Senator Chuck Schumer announced that he will retire following the 2028 election cycle.",
+          sources: {
+            alJazeera: {
+              outlet: "Al Jazeera English",
+              verificationStatus: "Discovered (~3h 12m ago)",
+              url: "https://www.aljazeera.com/news/2026/12/6/us-senator-chuck-schumer-announces-his-retirement-in-2029",
+              referenceNote: "Verified Al Jazeera English article (2026-12-06T17:50:00Z)",
+              headlineSummary: "US Senator Chuck Schumer announces his retirement after 2028 — confirmed he will not seek re-election and will retire at the end of his term in 2029.",
+              framingAngle: "Covers the long-term leadership transition implications within the US Senate Democratic caucus."
+            },
+            foxNews: {
+              outlet: "Fox News",
+              verificationStatus: "Pending (0 in 48h)",
+              url: "",
+              referenceNote: "No qualifying foxnews.com coverage found in 48h pass",
+              headlineSummary: "No qualifying foxnews.com article retrieved in this 48-hour search pass.",
+              framingAngle: "Not yet available."
+            },
+            sozcu: {
+              outlet: "Sözcü",
+              verificationStatus: "No Match",
+              url: "",
+              referenceNote: "No qualifying Sözcü coverage found",
+              headlineSummary: "No qualifying Sözcü coverage found.",
+              framingAngle: "Not covered in retrieved pass."
+            }
+          },
+          viewpointContrast: [
+            "Al Jazeera English reported Schumer's retirement announcement as a major US legislative development.",
+            "Older than 2 hours relative to 21:02 UTC (no NEW badge); remains on Watchlist pending matching foxnews.com coverage."
+          ],
+          unresolvedUncertainty: "Potential successors for Senate Democratic leadership and New York's 2028 Senate race remain speculative until verified across both outlets.",
+          timeline: [
+            { time: "Dec 6, 2026 17:50 UTC", note: "Al Jazeera English publishes report on US Senator Chuck Schumer announcing retirement after 2028." },
+            { time: "Dec 6, 2026 21:02 UTC", note: "Age exceeds 2h threshold (~3h 12m old); NEW badge omitted." }
+          ]
+        },
+        {
+          id: "watch-20261206-eisenkot-coalition",
+          title: "Gadi Eisenkot reaches agreement to form new Israeli government",
+          timestampLabel: "~4h 17m ago • Dec 6, 2026 16:45 UTC",
+          last_updated_at: "2026-12-06T16:45:00Z",
+          aj_latest_at: "2026-12-06T16:45:00Z",
+          status: "Developing",
+          topic: "Politics",
+          tags: ["Politics", "Middle East", "Israel", "Gadi Eisenkot", "Coalition"],
+          neutralFactualCore: "Gadi Eisenkot reached an agreement to form a new Israeli governing coalition ahead of the mandate deadline, while six Knesset members from the Joint List (following a rift with former Prime Minister Naftali Bennett) decided to join Eisenkot's Yashar Party, bringing the bloc to 27 lawmakers.",
+          sources: {
+            alJazeera: {
+              outlet: "Al Jazeera English",
+              verificationStatus: "Discovered (~4h 17m ago)",
+              url: "https://www.aljazeera.com/news/2026/12/6/gadi-eisenkot-reaches-agreement-to-form-new-israeli-government",
+              referenceNote: "Verified Al Jazeera English article (2026-12-06T16:45:00Z)",
+              headlineSummary: "Gadi Eisenkot reaches agreement to form new Israeli government — reported that Eisenkot secured coalition backing ahead of the December 6 deadline.",
+              framingAngle: "Focuses on the coalition breakthrough, parliamentary majority math, and negotiations with ultra-Orthodox factions."
+            },
+            foxNews: {
+              outlet: "Fox News",
+              verificationStatus: "Pending (0 in 48h)",
+              url: "",
+              referenceNote: "No qualifying foxnews.com coverage found in 48h pass",
+              headlineSummary: "No qualifying foxnews.com coverage found in the 48-hour refresh pass.",
+              framingAngle: "Not yet available."
+            },
+            sozcu: {
+              outlet: "Sözcü",
+              verificationStatus: "Matched (Dec 6 • Yashar Bloc)",
+              url: "https://www.sozcu.com.tr/hukumet-kurmaya-calisan-eisenkotun-partisine-6-milletvekili-katilacak-p387100",
+              referenceNote: "Verified Sözcü article (Dec 6, 2026) — translated faithfully to English",
+              headlineSummary: "6 lawmakers to join the party of Eisenkot, who is trying to form a government — Sözcü reported (citing DHA) that 6 Knesset members from the Joint List who had a disagreement with former PM Naftali Bennett decided to join Gadi Eisenkot's Yashar Party, expanding its parliamentary group to 27 lawmakers [Translated from Turkish].",
+              framingAngle: "Highlights the specific parliamentary realignment behind Eisenkot's government-formation push: six lawmakers splitting from Naftali Bennett's orbit to join the Yashar Party for a 27-seat bloc."
+            }
+          },
+          viewpointContrast: [
+            "Al Jazeera English emphasizes the broader coalition agreement reached by Gadi Eisenkot ahead of the mandate deadline.",
+            "Sözcü adds specific parliamentary arithmetic from DHA: six lawmakers leaving the Joint List after a dispute with former PM Naftali Bennett to join Eisenkot's Yashar Party, raising its bloc to 27 MPs.",
+            "No matching coverage retrieved from Fox News within the 48-hour window, keeping the story on the Watchlist."
+          ],
+          unresolvedUncertainty: "Portfolio allocations, Knesset confidence vote scheduling, and full coalition policy guidelines require dual-outlet confirmation.",
+          timeline: [
+            { time: "Dec 6, 2026", note: "Sözcü publishes 'Hükümet kurmaya çalışan Eisenkot'un partisine 6 milletvekili katılacak' detailing 6 MPs joining Yashar Party to form a 27-seat bloc." },
+            { time: "Dec 6, 2026 16:45 UTC", note: "Al Jazeera English reports Gadi Eisenkot reached an agreement to form a new Israeli government." },
+            { time: "Dec 6, 2026 21:02 UTC", note: "Age exceeds 2h threshold (~4h 17m old); NEW badge omitted." }
+          ]
+        },
+        {
+          id: "watch-20261206-australia-bondi",
+          title: "Australia remembers Bondi shooting victims, almost one year on",
+          timestampLabel: "~7h 12m ago • Dec 6, 2026 13:50 UTC",
+          last_updated_at: "2026-12-06T13:50:00Z",
+          aj_latest_at: "2026-12-06T13:50:00Z",
+          status: "Updated",
+          topic: "World",
+          tags: ["World", "Australia", "Sydney", "Bondi", "Memorial"],
+          neutralFactualCore: "Communities and officials in Australia held commemorations remembering the victims of the Bondi shooting nearly one year after the attack.",
+          sources: {
+            alJazeera: {
+              outlet: "Al Jazeera English",
+              verificationStatus: "Discovered (~7h 12m ago)",
+              url: "https://www.aljazeera.com/news/2026/12/6/australia-remembers-bondi-shooting-victims-almost-one-year-on",
+              referenceNote: "Verified Al Jazeera English article (2026-12-06T13:50:00Z)",
+              headlineSummary: "Australia remembers Bondi shooting victims, almost one year on — covered memorial gatherings and reflections in Sydney marking nearly one year since the Bondi attack.",
+              framingAngle: "Centers on community remembrance, survivor tributes, and public reflection in Australia."
+            },
+            foxNews: {
+              outlet: "Fox News",
+              verificationStatus: "Pending (0 in 48h)",
+              url: "",
+              referenceNote: "No qualifying foxnews.com coverage found in 48h pass",
+              headlineSummary: "No qualifying foxnews.com coverage found in the 48-hour refresh pass.",
+              framingAngle: "Not yet available."
+            },
+            sozcu: {
+              outlet: "Sözcü",
+              verificationStatus: "No Match",
+              url: "",
+              referenceNote: "No qualifying Sözcü coverage found",
+              headlineSummary: "No qualifying Sözcü coverage found.",
+              framingAngle: "Not covered in retrieved pass."
+            }
+          },
+          viewpointContrast: [
+            "Al Jazeera English covered the nearly one-year memorial observances for victims of the Bondi shooting in Australia.",
+            "No matching reporting retrieved from Fox News or Sözcü within the 48-hour window."
+          ],
+          unresolvedUncertainty: "None noted in initial wire summary; held on Watchlist strictly due to single-outlet coverage in the 48h pass.",
+          timeline: [
+            { time: "Dec 6, 2026 13:50 UTC", note: "Al Jazeera English publishes memorial report on Bondi shooting victims." }
+          ]
+        },
+        {
+          id: "watch-20261206-ai-encryption",
+          title: "OpenAI and Anthropic say they are speeding up encryption upgrades",
+          timestampLabel: "~14h 12m ago • Dec 6, 2026 06:50 UTC",
+          last_updated_at: "2026-12-06T06:50:00Z",
+          aj_latest_at: "2026-12-06T06:50:00Z",
+          status: "Updated",
+          topic: "Technology",
+          tags: ["Technology", "AI Security", "OpenAI", "Anthropic", "Encryption"],
+          neutralFactualCore: "Artificial intelligence developers OpenAI and Anthropic stated they are accelerating the rollout of encryption upgrades across their infrastructure and systems.",
+          sources: {
+            alJazeera: {
+              outlet: "Al Jazeera English",
+              verificationStatus: "Discovered (~14h 12m ago)",
+              url: "",
+              referenceNote: "Direct outlet search reference (2026-12-06T06:50:00Z) — no fabricated deep URLs",
+              headlineSummary: "Reported that OpenAI and Anthropic are speeding up encryption upgrades to harden AI model weights and user communications.",
+              framingAngle: "Frames the move around cybersecurity resilience and frontier AI model protection."
+            },
+            foxNews: {
+              outlet: "Fox News",
+              verificationStatus: "Pending (0 in 48h)",
+              url: "",
+              referenceNote: "No qualifying foxnews.com coverage found in 48h pass",
+              headlineSummary: "No qualifying foxnews.com coverage found in 48h pass.",
+              framingAngle: "Not yet available."
+            },
+            sozcu: {
+              outlet: "Sözcü",
+              verificationStatus: "No Match",
+              url: "",
+              referenceNote: "No qualifying Sözcü coverage found",
+              headlineSummary: "No qualifying Sözcü coverage found.",
+              framingAngle: "Not covered in retrieved pass."
+            }
+          },
+          viewpointContrast: [
+            "Al Jazeera English highlights coordinated cryptographic hardening by two leading US AI labs.",
+            "No matching reporting retrieved from Fox News or Sözcü within the 48-hour window."
+          ],
+          unresolvedUncertainty: "Specific cryptographic standards and deployment milestones were not independently corroborated.",
+          timeline: [
+            { time: "Dec 6, 2026 06:50 UTC", note: "Al Jazeera English reports OpenAI and Anthropic accelerating encryption upgrades." }
+          ]
+        },
+        {
+          id: "watch-20261206-france-visas",
+          title: "France plans to halve Russian tourist visas in 2027",
+          timestampLabel: "~16h 12m ago • Dec 6, 2026 04:50 UTC",
+          last_updated_at: "2026-12-06T04:50:00Z",
+          aj_latest_at: "2026-12-06T04:50:00Z",
+          status: "Developing",
+          topic: "World",
+          tags: ["World", "Europe", "France", "Russia", "Visas"],
+          neutralFactualCore: "French authorities outlined plans to reduce the issuance of tourist visas to Russian nationals by half in 2027.",
+          sources: {
+            alJazeera: {
+              outlet: "Al Jazeera English",
+              verificationStatus: "Discovered (~16h 12m ago)",
+              url: "",
+              referenceNote: "Direct outlet search reference (2026-12-06T04:50:00Z) — no fabricated deep URLs",
+              headlineSummary: "Reported France's plan to cut Russian tourist visa approvals by 50 percent starting in 2027.",
+              framingAngle: "Situates the visa quota reduction within broader European diplomatic and border-control measures toward Moscow."
+            },
+            foxNews: {
+              outlet: "Fox News",
+              verificationStatus: "Pending (0 in 48h)",
+              url: "",
+              referenceNote: "No qualifying foxnews.com coverage found in 48h pass",
+              headlineSummary: "No qualifying foxnews.com coverage found in 48h pass.",
+              framingAngle: "Not yet available."
+            },
+            sozcu: {
+              outlet: "Sözcü",
+              verificationStatus: "No Match",
+              url: "",
+              referenceNote: "No qualifying Sözcü coverage found",
+              headlineSummary: "No qualifying Sözcü coverage found.",
+              framingAngle: "Not covered in retrieved pass."
+            }
+          },
+          viewpointContrast: [
+            "Al Jazeera English reported the planned 2027 visa reduction as a bilateral policy shift by Paris.",
+            "Pending matching Fox News coverage before qualifying for the primary feed."
+          ],
+          unresolvedUncertainty: "Exemptions for humanitarian, diplomatic, or family-reunification travel under the proposed 2027 cap remain unconfirmed.",
+          timeline: [
+            { time: "Dec 6, 2026 04:50 UTC", note: "Al Jazeera English reports France's target to halve Russian tourist visas in 2027." }
+          ]
+        },
+        {
+          id: "watch-20261206-drc-somalia-who",
+          title: "Clashes in Somalia and DRC; WHO warns on Ebola containment",
+          timestampLabel: "~20h 12m ago • Dec 6, 2026 00:50 UTC",
+          last_updated_at: "2026-12-06T00:50:00Z",
+          aj_latest_at: "2026-12-06T00:50:00Z",
+          status: "Developing",
+          topic: "World",
+          tags: ["World", "Africa", "Health", "DRC", "Somalia", "WHO", "Ebola"],
+          neutralFactualCore: "Armed clashes were reported in Somalia and near Uvira in the Democratic Republic of the Congo (DRC), alongside World Health Organization (WHO) warnings regarding Ebola containment challenges in the DRC.",
+          sources: {
+            alJazeera: {
+              outlet: "Al Jazeera English",
+              verificationStatus: "Discovered (~20h 12m ago)",
+              url: "",
+              referenceNote: "Direct outlet search reference (2026-12-06T00:50:00Z) — no fabricated deep URLs",
+              headlineSummary: "Covered armed clashes in Somalia and near Uvira in eastern DRC, as well as WHO warnings that insecurity is complicating Ebola containment efforts in the DRC.",
+              framingAngle: "Connects active conflict zones in East and Central Africa with urgent public health containment risks."
+            },
+            foxNews: {
+              outlet: "Fox News",
+              verificationStatus: "Pending (0 in 48h)",
+              url: "",
+              referenceNote: "No qualifying foxnews.com coverage found in 48h pass",
+              headlineSummary: "No qualifying foxnews.com coverage found in 48h pass.",
+              framingAngle: "Not yet available."
+            },
+            sozcu: {
+              outlet: "Sözcü",
+              verificationStatus: "No Match",
+              url: "",
+              referenceNote: "No qualifying Sözcü coverage found",
+              headlineSummary: "No qualifying Sözcü coverage found.",
+              framingAngle: "Not covered in retrieved pass."
+            }
+          },
+          viewpointContrast: [
+            "Al Jazeera English highlights both the security clashes near Uvira and in Somalia and the WHO's epidemiological warning on Ebola containment.",
+            "Neither Fox News nor Sözcü had matching articles in the 48-hour refresh pass."
+          ],
+          unresolvedUncertainty: "Confirmed case counts, geographic spread parameters, and humanitarian corridor access near Uvira require further multi-outlet verification.",
+          timeline: [
+            { time: "Dec 6, 2026 00:50 UTC", note: "Al Jazeera English reports clashes in Somalia and near Uvira (DRC) alongside WHO Ebola containment warnings." }
+          ]
+        }
+      ]
+    };
+
+    // UI Application State
+    const appState = {
+      activeView: "qualified", // "qualified" | "watchlist" | "json"
+      searchQuery: "",
+      statusFilter: "All",
+      topicFilter: "All",
+      onlyNewFilter: false,
+      useLiveClockFor2hGate: false,
+      countdownSeconds: ONE_HOUR_SECONDS,
+      expandedCards: new Set([
+        "watch-20261206-riyadh-faisaliah-hormuz",
+        "watch-20261206-iran-women-motorcycles",
+        "watch-20261206-eisenkot-coalition"
+      ]),
+      reviewedMap: {}
+    };
+
+    // DOM Element References
+    function getElements() {
+      return {
+        visitorLocalClock: document.getElementById("visitor-local-clock"),
+        canonicalUtcDisplay: document.getElementById("canonical-utc-display"),
+        mastheadNewCount: document.getElementById("masthead-new-count"),
+        tickerNewSummary: document.getElementById("ticker-new-summary"),
+        statNewUnreviewed: document.getElementById("stat-new-unreviewed"),
+        hourlyCountdownDisplay: document.getElementById("hourly-countdown-display"),
+        referenceModeLabel: document.getElementById("reference-mode-label"),
+        themeToggle: document.getElementById("theme-toggle"),
+        themeIconSun: document.getElementById("theme-icon-sun"),
+        themeIconMoon: document.getElementById("theme-icon-moon"),
+        viewTabs: document.querySelectorAll(".view-tab"),
+        viewQualified: document.getElementById("view-qualified"),
+        viewWatchlist: document.getElementById("view-watchlist"),
+        viewJson: document.getElementById("view-json"),
+        watchlistBulkActions: document.getElementById("watchlist-bulk-actions"),
+        btnFilterNewOnly: document.getElementById("btn-filter-new-only"),
+        btnMarkAllReviewed: document.getElementById("btn-mark-all-reviewed"),
+        btnResetReviews: document.getElementById("btn-reset-reviews"),
+        btnReevaluateWindow: document.getElementById("btn-reevaluate-window"),
+        btnExpandAll: document.getElementById("btn-expand-all"),
+        btnCollapseAll: document.getElementById("btn-collapse-all"),
+        searchInput: document.getElementById("search-input"),
+        statusFilter: document.getElementById("status-filter"),
+        topicFilter: document.getElementById("topic-filter"),
+        inlineWatchlistContainer: document.getElementById("inline-watchlist-container"),
+        dedicatedWatchlistContainer: document.getElementById("dedicated-watchlist-container"),
+        inlineMatchCounter: document.getElementById("inline-match-counter"),
+        dedicatedMatchCounter: document.getElementById("dedicated-match-counter"),
+        watchlistBadgeCount: document.getElementById("watchlist-badge-count"),
+        jsonCodeOutput: document.getElementById("json-code-output"),
+        btnJumpWatchlist: document.getElementById("btn-jump-watchlist"),
+        btnJumpJson: document.getElementById("btn-jump-json"),
+        btnExportJsonHeader: document.getElementById("btn-export-json-header"),
+        btnCopyJson: document.getElementById("btn-copy-json"),
+        btnDownloadJson: document.getElementById("btn-download-json"),
+        toastBanner: document.getElementById("toast-banner"),
+        toastMessage: document.getElementById("toast-message")
+      };
+    }
+
+    let elements = getElements();
+
+    // Load & Save Reader Review History in localStorage
+    function loadReviewedMap() {
+      try {
+        const raw = localStorage.getItem(REVIEW_STORAGE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function saveReviewedMap() {
+      try {
+        localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(appState.reviewedMap));
+      } catch (err) {
+        // Ignore storage quota errors in restricted sandboxes
+      }
+    }
+
+    // Determine Reference Timestamp (Canonical generated_at or Live Clock when re-evaluated)
+    function getReferenceTimestampMs() {
+      if (appState.useLiveClockFor2hGate) {
+        return Date.now();
+      }
+      const parsed = Date.parse(newsData.generated_at);
+      return Number.isNaN(parsed) ? Date.now() : parsed;
+    }
+
+    /**
+     * Strict 2-Hour NEW Badge Gate:
+     * 1. Item's last_updated_at (or aj_latest_at) is within 2 hours of reference timestamp (0 <= ageMs <= 2h).
+     * 2. Item has NOT been reviewed by the reader, OR has received a newer material update
+     *    (last_updated_at > reviewed_at) after the reader's last review timestamp.
+     */
+    function evaluateItemNewStatus(item) {
+      const updatedIso = item.last_updated_at || item.aj_latest_at;
+      const updatedMs = Date.parse(updatedIso);
+      const refMs = getReferenceTimestampMs();
+      const ageMs = refMs - updatedMs;
+
+      const isWithin2Hours = !Number.isNaN(updatedMs) && ageMs >= 0 && ageMs <= TWO_HOURS_MS;
+      const reviewedAtIso = appState.reviewedMap[item.id] || null;
+      const reviewedAtMs = reviewedAtIso ? Date.parse(reviewedAtIso) : NaN;
+
+      const isReviewedForCurrentVersion =
+        Boolean(reviewedAtIso) && !Number.isNaN(reviewedAtMs) && reviewedAtMs >= updatedMs;
+
+      const isNew = isWithin2Hours && !isReviewedForCurrentVersion;
+
+      return {
+        isNew,
+        isWithin2Hours,
+        isReviewedForCurrentVersion,
+        reviewedAtIso,
+        ageMinutes: Math.max(0, Math.round(ageMs / 60000))
+      };
+    }
+
+    // Toast Feedback Helper (Zero alert() usage)
+    let toastTimeout = null;
+    function showToast(message) {
+      if (!elements.toastBanner || !elements.toastMessage) return;
+      elements.toastMessage.textContent = message;
+      elements.toastBanner.classList.remove("hidden");
+      elements.toastBanner.classList.add("flex");
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        elements.toastBanner.classList.add("hidden");
+        elements.toastBanner.classList.remove("flex");
+      }, 3400);
+    }
+
+    // Initialize Theme (Respects OS preference or saved choice)
+    function initTheme() {
+      const savedTheme = localStorage.getItem("rnl-theme");
+      const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      const isDark = savedTheme ? savedTheme === "dark" : prefersDark;
+      applyTheme(isDark);
+    }
+
+    function applyTheme(isDark) {
+      const sunIcon = elements.themeIconSun || document.getElementById("theme-icon-sun");
+      const moonIcon = elements.themeIconMoon || document.getElementById("theme-icon-moon");
+
+      if (isDark) {
+        document.documentElement.classList.add("dark");
+        if (sunIcon) sunIcon.classList.remove("hidden");
+        if (moonIcon) moonIcon.classList.add("hidden");
+      } else {
+        document.documentElement.classList.remove("dark");
+        if (sunIcon) sunIcon.classList.add("hidden");
+        if (moonIcon) moonIcon.classList.remove("hidden");
+      }
+    }
+
+    // Live Visitor Local Clock & 60-Minute Auto-Refresh Countdown
+    function updateClocksAndCountdown() {
+      if (elements.visitorLocalClock) {
+        try {
+          const now = new Date();
+          const formatted = new Intl.DateTimeFormat(undefined, {
+            year: "numeric",
+            month: "short",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+            timeZoneName: "short"
+          }).format(now);
+          elements.visitorLocalClock.textContent = formatted;
+        } catch (err) {
+          elements.visitorLocalClock.textContent = new Date().toLocaleTimeString();
+        }
+      }
+
+      appState.countdownSeconds -= 1;
+      if (appState.countdownSeconds <= 0) {
+        appState.countdownSeconds = ONE_HOUR_SECONDS;
+        pollLiveNewsJson(true);
+      }
+      if (elements.hourlyCountdownDisplay) {
+        const mins = String(Math.floor(appState.countdownSeconds / 60)).padStart(2, "0");
+        const secs = String(appState.countdownSeconds % 60).padStart(2, "0");
+        elements.hourlyCountdownDisplay.textContent = `${mins}:${secs}`;
+      }
+    }
+
+    // Attempt Live Fetch of data/news.json when hosted on HTTP/HTTPS
+    async function pollLiveNewsJson(isScheduled = false) {
+      if (window.location.protocol === "file:") {
+        if (!isScheduled) {
+          appState.useLiveClockFor2hGate = true;
+          if (elements.referenceModeLabel) {
+            elements.referenceModeLabel.textContent = `Live Clock (${new Date().toISOString().replace(/\.\d{3}Z$/, "Z")})`;
+          }
+          renderWatchlists();
+          showToast("Re-evaluated 2h NEW window against live browser clock");
+        }
+        return;
+      }
+
+      try {
+        const response = await fetch(`data/news.json?t=${Date.now()}`, { cache: "no-store" });
+        if (response.ok) {
+          const remoteJson = await response.json();
+          if (remoteJson && Array.isArray(remoteJson.unmatched_watchlist)) {
+            newsData = remoteJson;
+            if (elements.canonicalUtcDisplay) elements.canonicalUtcDisplay.textContent = newsData.generated_at;
+            if (elements.jsonCodeOutput) elements.jsonCodeOutput.textContent = JSON.stringify(newsData, null, 2);
+            appState.useLiveClockFor2hGate = false;
+            if (elements.referenceModeLabel) elements.referenceModeLabel.textContent = `Snapshot (${newsData.generated_at})`;
+            renderWatchlists();
+            showToast("Fetched latest data/news.json and updated 2h NEW badges");
+            return;
+          }
+        }
+      } catch (err) {
+        // Fallback smoothly to local snapshot + live clock evaluation
+      }
+
+      appState.useLiveClockFor2hGate = true;
+      if (elements.referenceModeLabel) {
+        elements.referenceModeLabel.textContent = `Live Clock (${new Date().toISOString().replace(/\.\d{3}Z$/, "Z")})`;
+      }
+      renderWatchlists();
+      if (!isScheduled) {
+        showToast("Re-evaluated 2h NEW window against live clock (using embedded snapshot)");
+      }
+    }
+
+    // Escape HTML safely before rendering
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Filter Watchlist Items
+    function getFilteredWatchlist() {
+      const q = appState.searchQuery.trim().toLowerCase();
+      return newsData.unmatched_watchlist.filter((item) => {
+        const reviewStatus = evaluateItemNewStatus(item);
+        if (appState.onlyNewFilter && !reviewStatus.isNew) return false;
+
+        const matchesStatus = appState.statusFilter === "All" || item.status === appState.statusFilter;
+        const matchesTopic = appState.topicFilter === "All" || item.topic === appState.topicFilter;
+        if (!matchesStatus || !matchesTopic) return false;
+
+        if (!q) return true;
+        const searchableText = [
+          item.title,
+          item.topic,
+          item.status,
+          item.neutralFactualCore,
+          item.tags.join(" "),
+          item.sources.alJazeera.headlineSummary,
+          item.sources.foxNews.headlineSummary,
+          item.sources.sozcu.headlineSummary
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        return searchableText.includes(q);
+      });
+    }
+
+    // Status Badge Styling Helper
+    function getStatusBadgeClasses(status) {
+      switch (status) {
+        case "Breaking":
+          return "bg-rose-600/15 text-rose-700 dark:text-rose-300 border-rose-600/30";
+        case "Developing":
+          return "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30";
+        case "Updated":
+          return "bg-sky-500/15 text-sky-800 dark:text-sky-300 border-sky-500/30";
+        default:
+          return "bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30";
+      }
+    }
+
+    // Update Global NEW (<=2h Unreviewed) Counters
+    function updateNewCounters() {
+      const totalNewUnreviewed = newsData.unmatched_watchlist.reduce((acc, item) => {
+        return acc + (evaluateItemNewStatus(item).isNew ? 1 : 0);
+      }, 0);
+
+      if (elements.mastheadNewCount) elements.mastheadNewCount.textContent = String(totalNewUnreviewed);
+      if (elements.statNewUnreviewed) elements.statNewUnreviewed.textContent = String(totalNewUnreviewed);
+      if (elements.tickerNewSummary) elements.tickerNewSummary.textContent = `${totalNewUnreviewed} NEW UNREVIEWED (≤2H)`;
+    }
+
+    // Render Single Watchlist Story Card
+    function buildWatchlistCardHtml(item) {
+      const isExpanded = appState.expandedCards.has(item.id);
+      const hasSozcuMatch = item.sources.sozcu.verificationStatus.startsWith("Matched");
+      const reviewEval = evaluateItemNewStatus(item);
+      const hasAjUrl = Boolean(item.sources.alJazeera.url);
+      const hasSozcuUrl = Boolean(item.sources.sozcu.url);
+
+      return `
+        <article
+          data-card-id="${escapeHtml(item.id)}"
+          class="rounded-2xl bg-white dark:bg-slate-900 border ${
+            reviewEval.isNew
+              ? "border-emerald-500/60 dark:border-emerald-500/50 ring-1 ring-emerald-500/20"
+              : "border-slate-200 dark:border-slate-800"
+          } shadow-sm overflow-hidden transition hover:border-slate-300 dark:hover:border-slate-700"
+        >
+          <!-- Card Header -->
+          <div class="p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                ${
+                  reviewEval.isNew
+                    ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-extrabold uppercase tracking-wider bg-emerald-600 text-white shadow-sm">
+                        <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span>
+                        NEW • ≤2H UNREVIEWED
+                      </span>`
+                    : reviewEval.isWithin2Hours
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
+                        ≤2H • REVIEWED BY YOU
+                      </span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-mono font-medium bg-slate-100 dark:bg-slate-800/80 text-slate-500 dark:text-slate-400">
+                        &gt;2H OLD (IN 48H WINDOW)
+                      </span>`
+                }
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold uppercase border ${getStatusBadgeClasses(item.status)}">
+                  ${escapeHtml(item.status)}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                  ${escapeHtml(item.topic)}
+                </span>
+                <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
+                  ${escapeHtml(item.timestampLabel)}
+                </span>
+              </div>
+
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/25">
+                PENDING FOX NEWS MATCH
+              </span>
+            </div>
+
+            <div class="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
+              <div class="space-y-1.5">
+                <h4 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white leading-snug">
+                  ${escapeHtml(item.title)}
+                </h4>
+                <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  ${escapeHtml(item.neutralFactualCore)}
+                </p>
+              </div>
+
+              <!-- Action Buttons: Mark as Reviewed Toggle + Detail Drawer Toggle -->
+              <div class="shrink-0 flex flex-wrap items-center gap-2 self-start">
+                <button
+                  type="button"
+                  data-toggle-review="${escapeHtml(item.id)}"
+                  aria-pressed="${reviewEval.isReviewedForCurrentVersion ? "true" : "false"}"
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
+                    reviewEval.isReviewedForCurrentVersion
+                      ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/25"
+                      : "bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white border-transparent shadow-sm"
+                  }"
+                >
+                  <span>${reviewEval.isReviewedForCurrentVersion ? "Reviewed ✓" : "Mark as Reviewed"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-toggle-card="${escapeHtml(item.id)}"
+                  aria-expanded="${isExpanded ? "true" : "false"}"
+                  class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition focus:outline-none focus:ring-2 focus:ring-amber-500"
+                >
+                  <span>${isExpanded ? "Hide Details" : "Compare Outlets"}</span>
+                  <svg class="w-4 h-4 transition-transform ${isExpanded ? "rotate-180" : ""}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Compact Outlet Status Pill Strip -->
+            <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-slate-800/90 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
+              <div class="flex flex-wrap items-center gap-2">
+                <!-- Al Jazeera Pill -->
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-600/10 text-amber-800 dark:text-amber-300 border border-amber-600/25 font-semibold">
+                  <span class="w-2 h-2 rounded-full bg-amber-600"></span>
+                  Al Jazeera: ${escapeHtml(item.sources.alJazeera.verificationStatus)}
+                </span>
+
+                <!-- Fox News Pill -->
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-900/10 dark:bg-blue-500/10 text-blue-900 dark:text-blue-300 border border-blue-900/25 dark:border-blue-500/25 font-semibold">
+                  <span class="w-2 h-2 rounded-full bg-blue-900 dark:bg-blue-400"></span>
+                  Fox News: ${escapeHtml(item.sources.foxNews.verificationStatus)}
+                </span>
+
+                <!-- Sözcü Pill -->
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${
+                  hasSozcuMatch
+                    ? "bg-red-600/10 text-red-800 dark:text-red-300 border border-red-600/30 font-semibold"
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700"
+                }">
+                  <span class="w-2 h-2 rounded-full ${hasSozcuMatch ? "bg-red-600" : "bg-slate-400"}"></span>
+                  Sözcü: ${hasSozcuMatch ? escapeHtml(item.sources.sozcu.verificationStatus) : "No qualifying Sözcü coverage found"}
+                </span>
+              </div>
+
+              ${
+                reviewEval.reviewedAtIso
+                  ? `<span class="text-[10px] text-slate-500 dark:text-slate-400">Reviewed at: ${escapeHtml(reviewEval.reviewedAtIso)}</span>`
+                  : `<span class="text-[10px] text-slate-500 dark:text-slate-400">Updated: ${escapeHtml(item.last_updated_at)}</span>`
+              }
+            </div>
+          </div>
+
+          <!-- Expanded Comparison Drawer -->
+          ${
+            isExpanded
+              ? `
+            <div class="bg-slate-50 dark:bg-slate-950/70 border-t border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-5">
+              <!-- Drawer Review Action Bar -->
+              <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                <div class="text-xs text-slate-600 dark:text-slate-300">
+                  <strong>Reader Review Gate:</strong> ${
+                    reviewEval.isNew
+                      ? "This update occurred within the last 2 hours and has not been marked reviewed yet."
+                      : reviewEval.isReviewedForCurrentVersion
+                      ? "You have marked this revision as reviewed. If a newer update arrives within 2 hours of a refresh, the NEW badge will automatically return."
+                      : "This item is older than 2 hours (outside the NEW highlight window, still inside the 48h monitor)."
+                  }
+                </div>
+                <button
+                  type="button"
+                  data-toggle-review="${escapeHtml(item.id)}"
+                  class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${
+                    reviewEval.isReviewedForCurrentVersion
+                      ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/40"
+                      : "bg-emerald-600 hover:bg-emerald-500 text-white border-transparent"
+                  }"
+                >
+                  ${reviewEval.isReviewedForCurrentVersion ? "Reviewed ✓ (Undo)" : "Mark as Reviewed"}
+                </button>
+              </div>
+
+              <!-- Side-by-Side Source Panels -->
+              <div>
+                <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                  Side-by-Side Outlet Verification Matrix
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+                  <!-- Panel 1: Al Jazeera English (#d97706) -->
+                  <div class="rounded-xl bg-white dark:bg-slate-900 border border-amber-600/35 p-4 flex flex-col justify-between shadow-sm">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2 pb-2 border-b border-amber-600/20">
+                        <span class="text-xs font-extrabold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+                          Al Jazeera English
+                        </span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-600/15 text-amber-800 dark:text-amber-300">
+                          ${escapeHtml(item.sources.alJazeera.verificationStatus)}
+                        </span>
+                      </div>
+                      <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                        ${escapeHtml(item.sources.alJazeera.headlineSummary)}
+                      </p>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+                        <strong class="text-slate-700 dark:text-slate-300">Editorial Framing:</strong> ${escapeHtml(item.sources.alJazeera.framingAngle)}
+                      </div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-1.5 text-[10px] font-mono text-amber-700 dark:text-amber-400">
+                      <span>${escapeHtml(item.sources.alJazeera.referenceNote)}</span>
+                      ${
+                        hasAjUrl
+                          ? `<a href="${escapeHtml(item.sources.alJazeera.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 underline font-bold text-amber-800 dark:text-amber-300 hover:opacity-80">
+                              Open Verified Al Jazeera Article ↗
+                            </a>`
+                          : ""
+                      }
+                    </div>
+                  </div>
+
+                  <!-- Panel 2: Fox News (#1e3a8a) -->
+                  <div class="rounded-xl bg-white dark:bg-slate-900 border border-blue-900/35 dark:border-blue-500/35 p-4 flex flex-col justify-between shadow-sm">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2 pb-2 border-b border-blue-900/20 dark:border-blue-500/20">
+                        <span class="text-xs font-extrabold uppercase tracking-wide text-blue-900 dark:text-blue-400">
+                          Fox News
+                        </span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-900/15 dark:bg-blue-500/15 text-blue-900 dark:text-blue-300">
+                          ${escapeHtml(item.sources.foxNews.verificationStatus)}
+                        </span>
+                      </div>
+                      <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                        ${escapeHtml(item.sources.foxNews.headlineSummary)}
+                      </p>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+                        <strong class="text-slate-700 dark:text-slate-300">Gate Status:</strong> ${escapeHtml(item.sources.foxNews.framingAngle)}
+                      </div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-[10px] font-mono text-blue-900 dark:text-blue-400">
+                      ${escapeHtml(item.sources.foxNews.referenceNote)}
+                    </div>
+                  </div>
+
+                  <!-- Panel 3: Sözcü (#dc2626) -->
+                  <div class="rounded-xl bg-white dark:bg-slate-900 border ${
+                    hasSozcuMatch ? "border-red-600/40" : "border-slate-200 dark:border-slate-800"
+                  } p-4 flex flex-col justify-between shadow-sm">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2 pb-2 border-b ${
+                        hasSozcuMatch ? "border-red-600/20" : "border-slate-200 dark:border-slate-800"
+                      }">
+                        <span class="text-xs font-extrabold uppercase tracking-wide ${
+                          hasSozcuMatch ? "text-red-700 dark:text-red-400" : "text-slate-600 dark:text-slate-400"
+                        }">
+                          Sözcü (Turkish Check)
+                        </span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
+                          hasSozcuMatch
+                            ? "bg-red-600/15 text-red-800 dark:text-red-300"
+                            : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400"
+                        }">
+                          ${escapeHtml(item.sources.sozcu.verificationStatus)}
+                        </span>
+                      </div>
+                      <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                        ${escapeHtml(item.sources.sozcu.headlineSummary)}
+                      </p>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+                        <strong class="text-slate-700 dark:text-slate-300">Perspective Note:</strong> ${escapeHtml(item.sources.sozcu.framingAngle)}
+                      </div>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-1.5 text-[10px] font-mono ${
+                      hasSozcuMatch ? "text-red-700 dark:text-red-400" : "text-slate-500"
+                    }">
+                      <span>${escapeHtml(item.sources.sozcu.referenceNote)}</span>
+                      ${
+                        hasSozcuUrl
+                          ? `<a href="${escapeHtml(item.sources.sozcu.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 underline font-bold text-red-800 dark:text-red-300 hover:opacity-80">
+                              Open Verified Sözcü Article ↗
+                            </a>`
+                          : ""
+                      }
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Viewpoint Contrast + Unresolved Uncertainty + Timeline Grid -->
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-7 space-y-3">
+                  <div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+                    <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+                      Viewpoint Contrast &amp; Gate Audit
+                    </div>
+                    <ul class="space-y-1.5 text-xs text-slate-700 dark:text-slate-300 list-disc pl-4">
+                      ${item.viewpointContrast.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}
+                    </ul>
+                  </div>
+
+                  <div class="rounded-xl bg-amber-500/10 border border-amber-500/25 p-3.5">
+                    <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 mb-1">
+                      Unresolved Uncertainty
+                    </div>
+                    <p class="text-xs text-slate-800 dark:text-slate-200 leading-relaxed">
+                      ${escapeHtml(item.unresolvedUncertainty)}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Chronological Timeline -->
+                <div class="lg:col-span-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+                  <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+                    Chronological Verification Log
+                  </div>
+                  <ol class="relative border-l border-slate-300 dark:border-slate-700 ml-2 space-y-3">
+                    ${item.timeline
+                      .map(
+                        (entry) => `
+                      <li class="pl-4 relative">
+                        <span class="w-2 h-2 rounded-full bg-amber-500 absolute -left-[4.5px] top-1.5"></span>
+                        <div class="text-[11px] font-mono font-bold text-slate-900 dark:text-slate-100">${escapeHtml(entry.time)}</div>
+                        <p class="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">${escapeHtml(entry.note)}</p>
+                      </li>
+                    `
+                      )
+                      .join("")}
+                  </ol>
+                </div>
+              </div>
+            </div>
+          `
+              : ""
+          }
+        </article>
+      `;
+    }
+
+    // Render Watchlist Lists & Counters
+    function renderWatchlists() {
+      updateNewCounters();
+      const filtered = getFilteredWatchlist();
+      const countText = `Showing ${filtered.length} of ${newsData.unmatched_watchlist.length} candidates`;
+
+      if (elements.inlineMatchCounter) elements.inlineMatchCounter.textContent = countText;
+      if (elements.dedicatedMatchCounter) {
+        elements.dedicatedMatchCounter.textContent = `${filtered.length} Candidate${filtered.length === 1 ? "" : "s"}`;
+      }
+      if (elements.watchlistBadgeCount) elements.watchlistBadgeCount.textContent = String(filtered.length);
+
+      if (filtered.length === 0) {
+        const emptyFilterHtml = `
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-slate-900 dark:text-white">No watchlist candidates match your active filter criteria.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              ${
+                appState.onlyNewFilter
+                  ? 'All items updated within the past 2 hours have been marked as reviewed, or none match your search. Click "Filter: NEW Only" to view all 48h items or "Reset Review History" to test again.'
+                  : 'Try clearing the keyword search or resetting Status and Topic filters to "All".'
+              }
+            </p>
+          </div>
+        `;
+        if (elements.inlineWatchlistContainer) elements.inlineWatchlistContainer.innerHTML = emptyFilterHtml;
+        if (elements.dedicatedWatchlistContainer) elements.dedicatedWatchlistContainer.innerHTML = emptyFilterHtml;
+        return;
+      }
+
+      const cardsHtml = filtered.map((item) => buildWatchlistCardHtml(item)).join("");
+      if (elements.inlineWatchlistContainer) elements.inlineWatchlistContainer.innerHTML = cardsHtml;
+      if (elements.dedicatedWatchlistContainer) elements.dedicatedWatchlistContainer.innerHTML = cardsHtml;
+    }
+
+    // Toggle Individual Item Reviewed Status
+    function toggleItemReviewed(itemId) {
+      const item = newsData.unmatched_watchlist.find((entry) => entry.id === itemId);
+      if (!item) return;
+
+      const evalStatus = evaluateItemNewStatus(item);
+      if (evalStatus.isReviewedForCurrentVersion) {
+        delete appState.reviewedMap[itemId];
+        saveReviewedMap();
+        renderWatchlists();
+        showToast(`Unmarked review for "${item.title}"`);
+      } else {
+        const nowIso = new Date().toISOString();
+        const updatedMs = Date.parse(item.last_updated_at || item.aj_latest_at);
+        const effectiveReviewedIso =
+          !Number.isNaN(updatedMs) && Date.now() < updatedMs
+            ? new Date(updatedMs + 1000).toISOString()
+            : nowIso;
+
+        appState.reviewedMap[itemId] = effectiveReviewedIso;
+        saveReviewedMap();
+        renderWatchlists();
+        showToast(`Marked "${item.title}" as reviewed — NEW badge removed`);
+      }
+    }
+
+    // Mark All Visible Items as Reviewed
+    function markAllVisibleReviewed() {
+      const visibleItems = getFilteredWatchlist();
+      if (visibleItems.length === 0) {
+        showToast("No visible items to mark as reviewed");
+        return;
+      }
+      const nowMs = Date.now();
+      visibleItems.forEach((item) => {
+        const updatedMs = Date.parse(item.last_updated_at || item.aj_latest_at);
+        const effectiveIso =
+          !Number.isNaN(updatedMs) && nowMs < updatedMs
+            ? new Date(updatedMs + 1000).toISOString()
+            : new Date(nowMs).toISOString();
+        appState.reviewedMap[item.id] = effectiveIso;
+      });
+      saveReviewedMap();
+      renderWatchlists();
+      showToast(`Marked ${visibleItems.length} visible item(s) as reviewed`);
+    }
+
+    // Reset All Review History
+    function resetReviewHistory() {
+      appState.reviewedMap = {};
+      saveReviewedMap();
+      renderWatchlists();
+      showToast("Cleared reader review history — eligible ≤2h items show NEW again");
+    }
+
+    // Toggle "Filter: NEW Only (Unreviewed <= 2h)"
+    function toggleOnlyNewFilter() {
+      appState.onlyNewFilter = !appState.onlyNewFilter;
+      if (elements.btnFilterNewOnly) {
+        elements.btnFilterNewOnly.setAttribute("aria-pressed", appState.onlyNewFilter ? "true" : "false");
+        if (appState.onlyNewFilter) {
+          elements.btnFilterNewOnly.className =
+            "px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-emerald-600 text-white border-emerald-500 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-400";
+        } else {
+          elements.btnFilterNewOnly.className =
+            "px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-400";
+        }
+      }
+      renderWatchlists();
+    }
+
+    // Switch Active View Tab
+    function setActiveView(viewName) {
+      appState.activeView = viewName;
+
+      elements.viewTabs.forEach((btn) => {
+        const isSelected = btn.getAttribute("data-view") === viewName;
+        btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+        if (isSelected) {
+          btn.className =
+            "view-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400";
+        } else {
+          btn.className =
+            "view-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400";
+        }
+      });
+
+      if (elements.viewQualified) elements.viewQualified.classList.toggle("hidden", viewName !== "qualified");
+      if (elements.viewWatchlist) elements.viewWatchlist.classList.toggle("hidden", viewName !== "watchlist");
+      if (elements.viewJson) elements.viewJson.classList.toggle("hidden", viewName !== "json");
+
+      if (elements.watchlistBulkActions) {
+        if (viewName === "json") {
+          elements.watchlistBulkActions.classList.add("hidden");
+          elements.watchlistBulkActions.classList.remove("flex");
+        } else {
+          elements.watchlistBulkActions.classList.remove("hidden");
+          elements.watchlistBulkActions.classList.add("flex");
+        }
+      }
+    }
+
+    // Copy Canonical JSON using execCommand fallback (iFrame-safe)
+    function copyCanonicalJson() {
+      const jsonText = JSON.stringify(newsData, null, 2);
+      const textarea = document.createElement("textarea");
+      textarea.value = jsonText;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("Copied canonical news.json (0 qualified, 8 watchlist) to clipboard");
+      } catch (err) {
+        showToast("Unable to copy automatically — select text in JSON Inspector");
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+
+    // Download Canonical news.json File
+    function downloadCanonicalJson() {
+      const jsonText = JSON.stringify(newsData, null, 2);
+      const blob = new Blob([jsonText], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "news.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Downloaded canonical news.json");
+    }
+
+    // Bind Event Listeners
+    function initEvents() {
+      if (elements.themeToggle) {
+        elements.themeToggle.addEventListener("click", () => {
+          const isCurrentlyDark = document.documentElement.classList.contains("dark");
+          const nextDark = !isCurrentlyDark;
+          localStorage.setItem("rnl-theme", nextDark ? "dark" : "light");
+          applyTheme(nextDark);
+        });
+      }
+
+      elements.viewTabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          setActiveView(btn.getAttribute("data-view"));
+        });
+      });
+
+      if (elements.btnJumpWatchlist) {
+        elements.btnJumpWatchlist.addEventListener("click", () => {
+          setActiveView("watchlist");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      if (elements.btnJumpJson) {
+        elements.btnJumpJson.addEventListener("click", () => {
+          setActiveView("json");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      if (elements.btnFilterNewOnly) elements.btnFilterNewOnly.addEventListener("click", toggleOnlyNewFilter);
+      if (elements.btnMarkAllReviewed) elements.btnMarkAllReviewed.addEventListener("click", markAllVisibleReviewed);
+      if (elements.btnResetReviews) elements.btnResetReviews.addEventListener("click", resetReviewHistory);
+      if (elements.btnReevaluateWindow) {
+        elements.btnReevaluateWindow.addEventListener("click", () => {
+          appState.countdownSeconds = ONE_HOUR_SECONDS;
+          pollLiveNewsJson(false);
+        });
+      }
+
+      if (elements.searchInput) {
+        elements.searchInput.addEventListener("input", (e) => {
+          appState.searchQuery = e.target.value;
+          renderWatchlists();
+        });
+      }
+
+      if (elements.statusFilter) {
+        elements.statusFilter.addEventListener("change", (e) => {
+          appState.statusFilter = e.target.value;
+          renderWatchlists();
+        });
+      }
+
+      if (elements.topicFilter) {
+        elements.topicFilter.addEventListener("change", (e) => {
+          appState.topicFilter = e.target.value;
+          renderWatchlists();
+        });
+      }
+
+      if (elements.btnExpandAll) {
+        elements.btnExpandAll.addEventListener("click", () => {
+          newsData.unmatched_watchlist.forEach((item) => appState.expandedCards.add(item.id));
+          renderWatchlists();
+        });
+      }
+
+      if (elements.btnCollapseAll) {
+        elements.btnCollapseAll.addEventListener("click", () => {
+          appState.expandedCards.clear();
+          renderWatchlists();
+        });
+      }
+
+      document.addEventListener("click", (e) => {
+        const reviewBtn = e.target.closest("[data-toggle-review]");
+        if (reviewBtn) {
+          const itemId = reviewBtn.getAttribute("data-toggle-review");
+          toggleItemReviewed(itemId);
+          return;
+        }
+
+        const toggleBtn = e.target.closest("[data-toggle-card]");
+        if (toggleBtn) {
+          const cardId = toggleBtn.getAttribute("data-toggle-card");
+          if (appState.expandedCards.has(cardId)) {
+            appState.expandedCards.delete(cardId);
+          } else {
+            appState.expandedCards.add(cardId);
+          }
+          renderWatchlists();
+        }
+      });
+
+      if (elements.btnExportJsonHeader) elements.btnExportJsonHeader.addEventListener("click", downloadCanonicalJson);
+      if (elements.btnDownloadJson) elements.btnDownloadJson.addEventListener("click", downloadCanonicalJson);
+      if (elements.btnCopyJson) elements.btnCopyJson.addEventListener("click", copyCanonicalJson);
+    }
+
+    // Bootstrap Application
+    function bootstrapApp() {
+      elements = getElements();
+      initTheme();
+      appState.reviewedMap = loadReviewedMap();
+      updateClocksAndCountdown();
+      setInterval(updateClocksAndCountdown, 1000);
+      if (elements.jsonCodeOutput) {
+        elements.jsonCodeOutput.textContent = JSON.stringify(newsData, null, 2);
+      }
+      renderWatchlists();
+      setActiveView("qualified");
+      initEvents();
+    }
+
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
+  </script>
+</body>
+</html>
