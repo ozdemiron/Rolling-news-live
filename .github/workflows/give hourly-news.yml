@@ -1,0 +1,141 @@
+name: Hourly GenAI Rolling News Refresh
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  analyze-and-update-news:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Fetch 48h feeds & run Gemini cross-outlet analysis
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 - << 'EOF'
+          import json
+          import os
+          import re
+          import urllib.request
+          import xml.etree.ElementTree as ET
+          from datetime import datetime, timezone, timedelta
+          from email.utils import parsedate_to_datetime
+
+          NOW = datetime.now(timezone.utc)
+          WINDOW_START = NOW - timedelta(hours=48)
+          NEW_CUTOFF = NOW - timedelta(hours=2)
+
+          FEEDS = {
+              "al_jazeera": "https://www.aljazeera.com/xml/rss/all.xml",
+              "fox_news": "https://moxie.foxnews.com/google-publisher/latest.xml",
+              "sozcu": "https://www.sozcu.com.tr/feeds-rss-category-dunya"
+          }
+
+          def parse_rss(url, limit=35):
+              items = []
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent": "RollingNewsMonitor/1.2"})
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      root = ET.fromstring(resp.read())
+                  for item in root.findall(".//item")[:limit]:
+                      title = (item.findtext("title") or "").strip()
+                      link = (item.findtext("link") or "").strip()
+                      desc = re.sub(r"<[^>]+>", "", (item.findtext("description") or "")).strip()
+                      pub_raw = (item.findtext("pubDate") or "").strip()
+                      if not pub_raw:
+                          continue
+                      try:
+                          pub_dt = parsedate_to_datetime(pub_raw).astimezone(timezone.utc)
+                      except Exception:
+                          continue
+                      if title and WINDOW_START <= pub_dt <= NOW:
+                          items.append({
+                              "title": title,
+                              "url": link,
+                              "summary": desc[:400],
+                              "published_at": pub_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+                          })
+              except Exception as exc:
+                  print(f"RSS fetch warning ({url}): {exc}")
+              return items
+
+          aj_items = parse_rss(FEEDS["al_jazeera"])
+          fox_items = parse_rss(FEEDS["fox_news"])
+          sozcu_items = parse_rss(FEEDS["sozcu"])
+
+          previous_data = {}
+          if os.path.exists("data/news.json"):
+              try:
+                  with open("data/news.json", "r", encoding="utf-8") as f:
+                      previous_data = json.load(f)
+              except Exception:
+                  previous_data = {}
+
+          api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+          if not api_key:
+              raise RuntimeError("Missing GEMINI_API_KEY secret.")
+
+          prompt = f"""
+          Current UTC timestamp (generated_at): {NOW.strftime("%Y-%m-%dT%H:%M:%SZ")}
+          48h Window Start: {WINDOW_START.strftime("%Y-%m-%dT%H:%M:%SZ")}
+          2h NEW Cutoff: {NEW_CUTOFF.strftime("%Y-%m-%dT%H:%M:%SZ")}
+
+          Analyze the retrieved 48-hour feeds below and produce the canonical JSON object for data/news.json.
+          RULES:
+          1. A story goes into `qualified_stories` ONLY if BOTH Al Jazeera English and Fox News have substantive matching coverage inside the 48-hour window. Otherwise put Al Jazeera stories into `unmatched_watchlist`.
+          2. Check Sözcü for matching coverage; translate Turkish headlines/summaries faithfully into English with `[Translated from Turkish]`. If none, use `"No qualifying Sözcü coverage found"`.
+          3. Never invent URLs or facts. Use exact `published_at` timestamps for `last_updated_at` (or if an existing story in `previous_data` has a genuinely new update, update `last_updated_at` and append to its `timeline`; otherwise preserve its original `last_updated_at` and `timeline` so already-reviewed stories do not falsely re-trigger the 2h NEW badge).
+          4. Output ONLY valid raw JSON matching schema_version "1.2.0".
+
+          AL_JAZEERA_48H: {json.dumps(aj_items, ensure_ascii=False)}
+          FOX_NEWS_48H: {json.dumps(fox_items, ensure_ascii=False)}
+          SOZCU_48H: {json.dumps(sozcu_items, ensure_ascii=False)}
+          PREVIOUS_NEWS_JSON: {json.dumps(previous_data, ensure_ascii=False)[:12000]}
+          """
+
+          endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+          body = json.dumps({
+              "contents": [{"parts": [{"text": prompt}]}],
+              "generationConfig": {
+                  "responseMimeType": "application/json",
+                  "temperature": 0.2
+              }
+          }).encode("utf-8")
+
+          req = urllib.request.Request(endpoint, data=body, headers={"Content-Type": "application/json"}, method="POST")
+          with urllib.request.urlopen(req, timeout=60) as resp:
+              result = json.loads(resp.read().decode("utf-8"))
+
+          raw_text = result["candidates"][0]["content"]["parts"][0]["text"]
+          parsed_payload = json.loads(raw_text)
+          parsed_payload["generated_at"] = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+          parsed_payload["new_badge_window_hours"] = 2
+          parsed_payload["new_badge_cutoff_utc"] = NEW_CUTOFF.strftime("%Y-%m-%dT%H:%M:%SZ")
+          parsed_payload["qualified_stories_count"] = len(parsed_payload.get("qualified_stories", []))
+          parsed_payload["unmatched_watchlist_count"] = len(parsed_payload.get("unmatched_watchlist", []))
+
+          os.makedirs("data", exist_ok=True)
+          with open("data/news.json", "w", encoding="utf-8") as f:
+              json.dump(parsed_payload, f, indent=2, ensure_ascii=False)
+          print("Successfully updated data/news.json via Gemini 2.5 Flash.")
+          EOF
+
+      - name: Commit and push updated data/news.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/news.json
+          git diff --staged --quiet || git commit -m "chore(news): hourly Gemini cross-outlet analysis"
+          git push
